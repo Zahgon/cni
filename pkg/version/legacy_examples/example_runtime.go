@@ -1,32 +1,8 @@
-// Copyright 2016 CNI authors
-//
-// Licensed under the Apache License, Version 2.0 (the "License");
-// you may not use this file except in compliance with the License.
-// You may obtain a copy of the License at
-//
-//     http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing, software
-// distributed under the License is distributed on an "AS IS" BASIS,
-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-// See the License for the specific language governing permissions and
-// limitations under the License.
-
 package legacy_examples
 
-import (
-	"fmt"
-	"os"
-
-	noop_debug "github.com/containernetworking/cni/plugins/test/noop/debug"
-)
-
-// An ExampleRuntime is a small program that uses libcni to invoke a network plugin.
-// It should call ADD and DELETE, verifying all intermediate steps
-// and data structures.
 type ExampleRuntime struct {
 	Example
-	NetConfs []string // The network configuration names to pass
+	NetConfs []string
 }
 
 type exampleNetConfTemplate struct {
@@ -34,8 +10,6 @@ type exampleNetConfTemplate struct {
 	result string
 }
 
-// NetConfs are various versioned network configuration files. Examples should
-// specify which version they expect
 var netConfTemplates = map[string]exampleNetConfTemplate{
 	"unversioned": {
 		conf: `{
@@ -102,30 +76,8 @@ var netConfTemplates = map[string]exampleNetConfTemplate{
 }
 
 func (e *ExampleRuntime) GenerateNetConf(name string) (*ExampleNetConf, error) {
-	template, ok := netConfTemplates[name]
-	if !ok {
-		return nil, fmt.Errorf("unknown example net config template %q", name)
-	}
-
-	debugFile, err := os.CreateTemp("", "cni_debug")
-	if err != nil {
-		return nil, fmt.Errorf("failed to create noop plugin debug file: %w", err)
-	}
-	debugFilePath := debugFile.Name()
-
-	debug := &noop_debug.Debug{
-		ReportResult: template.result,
-	}
-	if err := debug.WriteDebug(debugFilePath); err != nil {
-		os.Remove(debugFilePath)
-		return nil, fmt.Errorf("failed to write noop plugin debug file %q: %w", debugFilePath, err)
-	}
-	conf := &ExampleNetConf{
-		Config:        fmt.Sprintf(template.conf, debugFilePath),
-		debugFilePath: debugFilePath,
-	}
-
-	return conf, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 type ExampleNetConf struct {
@@ -133,17 +85,13 @@ type ExampleNetConf struct {
 	debugFilePath string
 }
 
-func (c *ExampleNetConf) Cleanup() {
-	os.Remove(c.debugFilePath)
-}
+func (c *ExampleNetConf) Cleanup() { _ = "STUB: not implemented"; return }
 
-// V010_Runtime creates a simple noop network configuration, then
-// executes libcni against the noop test plugin.
 var V010_Runtime = ExampleRuntime{
 	NetConfs: []string{"unversioned", "0.1.0"},
 	Example: Example{
 		Name:          "example_invoker_v010",
-		CNIRepoGitRef: "c0d34c69", // version with ns.Do
+		CNIRepoGitRef: "c0d34c69",
 		PluginSource: `package main
 
 import (
